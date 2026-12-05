@@ -63,3 +63,17 @@ compgen -G "$tmp/work/b.txt-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][
   fail "Clean Zip (Timestamped) did not create b.txt-YYYYMMDD-HHMMSS.zip"
 
 echo "ok  zip actions"
+
+# Round Corners needs ImageMagick 7 (magick), which CI's Ubuntu image lacks
+if command -v magick >/dev/null; then
+  magick -size 100x50 xc:red "$tmp/work/red.jpg"
+  run "Round Corners" "$tmp/work/red.jpg"
+  [[ -f "$tmp/work/red-rounded.png" ]] || fail "Round Corners did not create red-rounded.png"
+  # fx prints 1 when true; the corner pixel keeps a trace of anti-aliasing
+  check() { magick "$tmp/work/red-rounded.png" -format "%[fx:$1]" info:; }
+  [[ $(check 'p{0,0}.a < 0.1') == 1 && $(check 'p{50,25}.a == 1') == 1 ]] ||
+    fail "Round Corners: corner should be clear and centre opaque"
+  echo "ok  Round Corners"
+else
+  echo "skip Round Corners (no magick)"
+fi
