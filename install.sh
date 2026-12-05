@@ -12,3 +12,5 @@ for wf in quick-actions/*.workflow; do
   cp -R "$wf" "$dest/"
   echo "Installed $name"
 done
+
+./enable-builtin-services.sh
