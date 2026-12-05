@@ -37,3 +37,9 @@ else
 fi
 
 ./enable-builtin-services.sh
+
+# The first notification makes macOS ask whether to allow terminal-notifier.
+# The actions use it to say they have finished, so click Allow.
+if command -v terminal-notifier >/dev/null; then
+  terminal-notifier -title "macOS Utilities" -message "Quick Actions installed" -group macos-utilities
+fi

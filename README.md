@@ -20,7 +20,7 @@ Small utilities for macOS. Most appear in Finder when you right-click a file, un
 | Shrink PDF | PDFs | Saves `<name>-small.pdf` with images at 150 dpi, only if that is smaller. | `ghostscript` |
 | New Terminal at Folder | folders | Built into macOS but off by default; `install.sh` turns it on. Shown directly in the right-click menu. | |
 
-Each action shows a notification with its result. If one fails, Automator shows an alert with the error.
+Each action shows a notification with its result, through `terminal-notifier`. macOS asks once whether to allow its notifications: `install.sh` sends one so the question comes up straight away. Without `terminal-notifier` the actions fall back to `osascript`, whose notifications macOS treats as Script Editor's and drops unless Script Editor is allowed in **System Settings → Notifications**. If an action fails, Automator shows an alert with the error.
 
 `finder-defaults.sh` is separate: it shows the path bar and status bar, always shows file extensions, makes Finder search the current folder, and saves screenshots as PNG in `~/Screenshots`. These are preferences, so `install.sh` does not run it: run it yourself if you want them.
 

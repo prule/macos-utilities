@@ -65,10 +65,16 @@
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-# Shows a notification titled with the action's name. Text goes in as
+# Shows a notification titled with the action's name. terminal-notifier is
+# its own app, so macOS asks once to allow it; osascript's notifications count
+# as Script Editor's, which macOS drops without asking. Text goes in as
 # arguments, so quotes in file names can't break the AppleScript.
 notify() {
-  osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' -e 'end run' "$title" "$1" &gt;/dev/null
+  if command -v terminal-notifier &gt;/dev/null; then
+    terminal-notifier -title "$title" -message "$1" -group "$title" &gt;/dev/null
+  else
+    osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' -e 'end run' "$title" "$1" &gt;/dev/null
+  fi
 }
 STAMPED=1
 # Zips the selection next to it without Finder's .DS_Store and ._ files.

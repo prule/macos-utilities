@@ -29,12 +29,13 @@ for wf in sorted(glob.glob("quick-actions/*.workflow")):
 sys.exit(failed)
 EOF
 
-# Run the zip actions' embedded scripts as Finder would, with osascript stubbed out.
+# Run the actions' embedded scripts as Finder would, with notifications stubbed out.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/work/My Folder"
 printf '#!/bin/sh\n' >"$tmp/bin/osascript"
-chmod +x "$tmp/bin/osascript"
+cp "$tmp/bin/osascript" "$tmp/bin/terminal-notifier"
+chmod +x "$tmp/bin/osascript" "$tmp/bin/terminal-notifier"
 touch "$tmp/work/My Folder/keep.txt" "$tmp/work/My Folder/.DS_Store" "$tmp/work/My Folder/._keep.txt" "$tmp/work/b.txt"
 
 run() { # run <workflow name> <files...>
