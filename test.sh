@@ -32,10 +32,7 @@ EOF
 # Run the actions' embedded scripts as Finder would, with notifications stubbed out.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/bin" "$tmp/work/My Folder"
-printf '#!/bin/sh\n' >"$tmp/bin/osascript"
-cp "$tmp/bin/osascript" "$tmp/bin/terminal-notifier"
-chmod +x "$tmp/bin/osascript" "$tmp/bin/terminal-notifier"
+mkdir -p "$tmp/work/My Folder"
 touch "$tmp/work/My Folder/keep.txt" "$tmp/work/My Folder/.DS_Store" "$tmp/work/My Folder/._keep.txt" "$tmp/work/b.txt"
 
 run() { # run <workflow name> <files...>
@@ -43,7 +40,7 @@ run() { # run <workflow name> <files...>
   script=$(python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["actions"][0]["action"]["ActionParameters"]["COMMAND_STRING"])' \
     "quick-actions/$1.workflow/Contents/document.wflow")
   shift
-  PATH="$tmp/bin:$PATH" bash -c "$script" bash "$@"
+  NO_NOTIFY=1 bash -c "$script" bash "$@"
 }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
