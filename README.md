@@ -2,6 +2,8 @@
 
 Small utilities for macOS. Most appear in Finder when you right-click a file, under **Quick Actions**.
 
+![Finder's right-click menu on two PNG screenshots, with Quick Actions → Convert to WebP highlighted](docs/convert-to-webp.webp)
+
 | Utility | Right-click | What it does | Needs |
 |---------|-------------|--------------|-------|
 | Convert to WebP | images | Saves a `.webp` (quality 80) next to each image. | `webp` |
