@@ -59,10 +59,21 @@
 				<key>ActionParameters</key>
 				<dict>
 					<key>COMMAND_STRING</key>
-					<string>export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+					<string>title='Convert to WebP'
+# Put before every Quick Action by build.py, after it sets $title.
+# Automator runs /bin/bash 3.2 with a bare PATH: no Homebrew, no bash 4 features.
+set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+# Shows a notification titled with the action's name. Text goes in as
+# arguments, so quotes in file names can't break the AppleScript.
+notify() {
+  osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' -e 'end run' "$title" "$1" &gt;/dev/null
+}
 for f in "$@"; do
-  cwebp -q 80 "$f" -o "${f%.*}.webp"
+  cwebp -quiet -q 80 "$f" -o "${f%.*}.webp"
 done
+notify "Converted $# image(s)"
 </string>
 					<key>CheckedForUserDefaultShell</key>
 					<true/>
@@ -88,7 +99,7 @@ done
 				<key>Class Name</key>
 				<string>RunShellScriptAction</string>
 				<key>InputUUID</key>
-				<string>16421510-2D07-45E9-934F-3EA5F3694D2E</string>
+				<string>8F949814-87C9-59BD-9702-C6653336D4ED</string>
 				<key>Keywords</key>
 				<array>
 					<string>Shell</string>
@@ -98,9 +109,9 @@ done
 					<string>Unix</string>
 				</array>
 				<key>OutputUUID</key>
-				<string>91ED6095-46DD-4B3A-92A1-9A868734411E</string>
+				<string>6EFAC3D7-6DD1-5317-BFBD-F7B122F92C37</string>
 				<key>UUID</key>
-				<string>E620616E-D89C-4CE7-8470-942B77DD21E1</string>
+				<string>BEE7A5DC-AC02-5A51-A955-6BB0466E7978</string>
 				<key>UnlocalizedApplications</key>
 				<array>
 					<string>Automator</string>

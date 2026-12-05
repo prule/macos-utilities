@@ -1,11 +1,25 @@
 # macOS Utilities
 
-Small utilities for macOS. Each one appears in Finder when you right-click a file.
+Small utilities for macOS. Most appear in Finder when you right-click a file, under **Quick Actions**.
 
-| Utility | What it does | Needs |
-|---------|--------------|-------|
-| Convert to WebP | Right-click images → **Quick Actions → Convert to WebP**. Saves a `.webp` (quality 80) next to each original. | `webp` |
-| New Terminal at Folder | Right-click a folder → **New Terminal at Folder** or **New Terminal Tab at Folder**. Built into macOS but off by default; `enable-builtin-services.sh` turns it on. | — |
+| Utility | Right-click | What it does | Needs |
+|---------|-------------|--------------|-------|
+| Convert to WebP | images | Saves a `.webp` (quality 80) next to each image. | `webp` |
+| Convert to WebP (800px wide) | images | Same, at most 800px wide, saved as `<name>-800w.webp`. Smaller images keep their size. | `webp` |
+| Open in VS Code | files, folders | Opens the selection in Visual Studio Code. | VS Code |
+| Copy Contents | files | Copies the text of the selected files to the clipboard. Refuses binary files. | |
+| Copy SHA-256 | files | Copies the file's SHA-256 checksum to the clipboard. With several files, copies `checksum  name` lines. | |
+| Clean Zip | files, folders | Zips the selection next to it, without `.DS_Store` and `._` files. One item makes `<name>.zip`; several make `Archive.zip`. Never overwrites: adds ` 2`, ` 3`… | |
+| Clean Zip (Timestamped) | files, folders | Same, named `<name>-YYYYMMDD-HHMMSS.zip`. | |
+| Remove Quarantine | files, folders | Clears the "downloaded from the internet" flag that makes macOS refuse to open an app or script. | |
+| Strip Metadata | images | Removes location, camera and date tags **in place**. Keeps orientation and colour profile. | `exiftool` |
+| Convert to GIF | videos | Saves a `.gif` next to the video: 12 fps, at most 800px wide. | `ffmpeg` |
+| Shrink PDF | PDFs | Saves `<name>-small.pdf` with images at 150 dpi, only if that is smaller. | `ghostscript` |
+| New Terminal at Folder | folders | Built into macOS but off by default; `install.sh` turns it on. Shown directly in the right-click menu. | |
+
+Each action shows a notification with its result. If one fails, Automator shows an alert with the error.
+
+`finder-defaults.sh` is separate: it shows the path bar and status bar, always shows file extensions, makes Finder search the current folder, and saves screenshots as PNG in `~/Screenshots`. These are preferences, so `install.sh` does not run it: run it yourself if you want them.
 
 ## Install
 
@@ -14,6 +28,7 @@ git clone https://github.com/prule/macos-utilities.git
 cd macos-utilities
 ./install-deps.sh   # installs the Homebrew packages in Brewfile
 ./install.sh        # copies the Quick Actions into ~/Library/Services and turns on the built-in services
+./finder-defaults.sh  # optional
 ```
 
 You need [Homebrew](https://brew.sh) first. If a Quick Action does not show in the right-click menu, look under **Services**, or turn it on in **System Settings → Keyboard → Keyboard Shortcuts → Services**.
@@ -28,19 +43,41 @@ xattr -dr com.apple.quarantine ~/Library/Services/*.workflow
 
 Some useful right-click items ship with macOS but are turned off. `enable-builtin-services.sh` turns them on by writing to `~/Library/Preferences/pbs.plist`, the same setting as ticking them in **System Settings → Keyboard → Keyboard Shortcuts → Services**. Services you have already set keep their settings. To add another, tick it once in System Settings, find its name with `defaults read pbs NSServicesStatus`, and add the name to the script.
 
-## Add or change a utility
+## Add or change a Quick Action
 
-1. Make or edit the Quick Action in Automator. Automator saves it to `~/Library/Services/`.
-2. Copy the `.workflow` folder into `quick-actions/`.
-3. Add any Homebrew package it needs to `Brewfile`, and a row to the table above.
-4. In the shell script, set PATH so Homebrew tools are found on both Apple Silicon and Intel:
-   `export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"`
+Each Quick Action is a shell script in `scripts/`. `build.py` turns every script into a `.workflow` bundle in `quick-actions/`, so you never edit the bundles.
 
-The shell script is stored inside `Contents/document.wflow`, so review changes there with `git diff`.
+1. Add `scripts/<name>.sh` with two header lines:
+   ```bash
+   #!/usr/bin/env bash
+   # name: Convert to WebP
+   # accepts: image
+   for f in "$@"; do
+     cwebp -quiet -q 80 "$f" -o "${f%.*}.webp"
+   done
+   notify "Converted $# image(s)"
+   ```
+   - `name` is the menu text.
+   - `accepts` is what Finder offers it for: `image`, `movie`, `pdf`, `file`, `folder` or `any`.
+   - The selected items arrive as `"$@"`.
+   - `scripts/lib/prelude.sh` runs first. It sets `set -euo pipefail`, puts Homebrew on PATH, and defines `notify "<text>"`.
+   - `# include: lib/<file>.sh` pastes in a shared file, as the two zip actions do.
+   - Automator runs `/bin/bash`, which is bash 3.2: no associative arrays, `mapfile` or `${var,,}`, and an empty `"${array[@]}"` fails under `set -u`.
+2. Add any Homebrew package it needs to `Brewfile`, and a row to the table above.
+3. Run `./build.py`, then `./install.sh` to try it.
+4. Run `./test.sh` and commit the script and the built bundle together.
+
+`build.py` needs Python 3.9 or later (`xcode-select --install` provides it on a Mac).
 
 ## Checks
 
-`./test.sh` runs shellcheck on every script, including the scripts inside the workflows, and checks that each workflow plist parses. CI runs it on every push. To run it before each commit:
+`./test.sh`:
+
+- runs shellcheck on every script, including the full script inside each workflow
+- fails if `quick-actions/` is not what `./build.py` makes from `scripts/`
+- runs the two zip actions on test files and checks the result
+
+CI runs it on every push. To run it before each commit:
 
 ```bash
 git config core.hooksPath .githooks
