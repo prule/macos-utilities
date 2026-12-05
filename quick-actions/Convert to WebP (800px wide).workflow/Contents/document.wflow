@@ -70,11 +70,53 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 notify() {
   osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' -e 'end run' "$title" "$1" &gt;/dev/null
 }
-for f in "$@"; do
-  width=$(sips -g pixelWidth "$f" | awk '/pixelWidth/ {print $2}')
+out_name() { printf '%s\n' "${1%.*}-800w.webp"; }
+cwebp_opts() {
+  local width
+  width=$(sips -g pixelWidth "$1" | awk '/pixelWidth/ {print $2}')
   # Only shrink: cwebp would scale a smaller image up
-  cwebp -quiet -q 80 -resize $((width &gt; 800 ? 800 : width)) 0 "$f" -o "${f%.*}-800w.webp"
+  echo "-resize $((width &gt; 800 ? 800 : width)) 0"
+}
+# Converts each selected image to WebP. Before including, define
+#   out_name &lt;image&gt;                the output path for an image
+#   cwebp_opts &lt;image&gt;              prints extra cwebp options, space-separated
+# cwebp reads only PNG, JPEG, TIFF and WebP, but Finder offers the action for
+# any image, so others (HEIC, GIF, BMP...) go through a temporary PNG from sips.
+# A file that fails doesn't stop the rest; the action fails at the end instead.
+
+to_webp() { # to_webp &lt;image&gt; &lt;output&gt;
+  local in=$1 out=$2 src=$1 tmp="" rc=0 opts
+  case $(printf %s "${in##*.}" | tr '[:upper:]' '[:lower:]') in
+    png | jpg | jpeg | tif | tiff | webp) ;;
+    *)
+      tmp=$(mktemp -d)
+      src="$tmp/image.png"
+      sips -s format png "$in" --out "$src" &gt;/dev/null || rc=$?
+      ;;
+  esac
+  if ((rc == 0)); then
+    opts=$(cwebp_opts "$src")
+    # shellcheck disable=SC2086 # opts are our own words, split on purpose
+    cwebp -quiet -q 80 $opts "$src" -o "$out" || rc=$?
+  fi
+  if [[ -n $tmp ]]; then rm -rf "${tmp:?}"; fi
+  return "$rc"
+}
+
+converted=0
+failed=""
+for f in "$@"; do
+  if to_webp "$f" "$(out_name "$f")"; then
+    converted=$((converted + 1))
+  else
+    failed="$failed ${f##*/}"
+  fi
 done
+
+if [[ -n $failed ]]; then
+  notify "Converted $converted of $# image(s). Failed:$failed"
+  exit 1
+fi
 notify "Converted $# image(s)"
 </string>
 					<key>CheckedForUserDefaultShell</key>

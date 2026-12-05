@@ -6,7 +6,7 @@ Small utilities for macOS. Most appear in Finder when you right-click a file, un
 
 | Utility | Right-click | What it does | Needs |
 |---------|-------------|--------------|-------|
-| Convert to WebP | images | Saves a `.webp` (quality 80) next to each image. | `webp` |
+| Convert to WebP | images | Saves a `.webp` (quality 80) next to each image. HEIC, GIF and other formats `cwebp` cannot read go through `sips` first. | `webp` |
 | Convert to WebP (800px wide) | images | Same, at most 800px wide, saved as `<name>-800w.webp`. Smaller images keep their size. | `webp` |
 | Open in VS Code | files, folders | Opens the selection in Visual Studio Code. | VS Code |
 | Copy Contents | files | Copies the text of the selected files to the clipboard. Refuses binary files. | |
@@ -30,11 +30,15 @@ Each action shows a notification with its result. If one fails, Automator shows 
 git clone https://github.com/prule/macos-utilities.git
 cd macos-utilities
 ./install-deps.sh   # installs the Homebrew packages in Brewfile
-./install.sh        # copies the Quick Actions into ~/Library/Services and turns on the built-in services
+./install.sh        # installs the Quick Actions and turns on the built-in services
 ./finder-defaults.sh  # optional
 ```
 
-You need [Homebrew](https://brew.sh) first. If a Quick Action does not show in the right-click menu, look under **Services**, or turn it on in **System Settings → Keyboard → Keyboard Shortcuts → Services**.
+You need [Homebrew](https://brew.sh) first.
+
+`install.sh` hands each new or changed Quick Action to macOS's own installer, which asks you to click **Install** (or **Replace**) once per action. Finder only shows a Quick Action that was installed this way, or opened and saved in Automator: one copied into `~/Library/Services` by hand is registered and can be ticked in System Settings, but never appears in the menu. `./install.sh --all` installs every action again, for example if some were copied in by an older version of this script.
+
+If a Quick Action still does not show in the right-click menu, restart Finder (`killall Finder`), and check it is ticked under **Quick Actions → Customize…** in the right-click menu.
 
 If you downloaded the repo as a zip and not with `git clone`, macOS may block the workflows. To unblock them:
 
