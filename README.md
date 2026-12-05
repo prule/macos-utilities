@@ -14,6 +14,7 @@ Small utilities for macOS. Most appear in Finder when you right-click a file, un
 | Clean Zip | files, folders | Zips the selection next to it, without `.DS_Store` and `._` files. One item makes `<name>.zip`; several make `Archive.zip`. Never overwrites: adds ` 2`, ` 3`… | |
 | Clean Zip (Timestamped) | files, folders | Same, named `<name>-YYYYMMDD-HHMMSS.zip`. | |
 | Remove Quarantine | files, folders | Clears the "downloaded from the internet" flag that makes macOS refuse to open an app or script. | |
+| Round Corners | images | Saves `<name>-rounded.<ext>` with transparent rounded corners (radius 4% of the shorter side). PNG and WebP keep their format; others become PNG. | `imagemagick` |
 | Strip Metadata | images | Removes location, camera and date tags **in place**. Keeps orientation and colour profile. | `exiftool` |
 | Convert to GIF | videos | Saves a `.gif` next to the video: 12 fps, at most 800px wide. | `ffmpeg` |
 | Shrink PDF | PDFs | Saves `<name>-small.pdf` with images at 150 dpi, only if that is smaller. | `ghostscript` |
