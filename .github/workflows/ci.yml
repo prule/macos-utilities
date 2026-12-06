@@ -14,6 +14,6 @@ jobs:
       HOMEBREW_NO_INSTALL_CLEANUP: 1
       REQUIRE_ALL_TESTS: 1 # fail rather than skip an action whose tools are missing
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7
       - run: brew bundle --file Brewfile && brew install shellcheck
       - run: ./test.sh
