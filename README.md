@@ -98,9 +98,9 @@ Each Quick Action is a shell script in `scripts/`. `build.py` turns every script
 
 - runs shellcheck on every script, including the full script inside each workflow
 - fails if `quick-actions/` is not what `./build.py` makes from `scripts/`
-- runs the two zip actions on test files and checks the result, and Round Corners where ImageMagick 7 is installed
+- runs the two zip actions on test files, then every action on a copy of `samples/`, and checks each result. `pbcopy`, `pbpaste` and `open` are replaced by stand-ins, so the tests leave the clipboard alone and open nothing. An action whose tools are not installed is skipped and listed at the end
 
-CI runs it on every push. To run it before each commit:
+CI runs it on a macOS runner on every push, after installing the Brewfile and shellcheck. There it sets `REQUIRE_ALL_TESTS=1`, which turns a skipped action into a failure, so every action is tested. To run it before each commit:
 
 ```bash
 git config core.hooksPath .githooks
