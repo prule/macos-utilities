@@ -38,6 +38,8 @@ You need [Homebrew](https://brew.sh) first.
 
 `install.sh` hands each new or changed Quick Action to macOS's own installer, which asks you to click **Install** (or **Replace**) once per action. Finder only shows a Quick Action that was installed this way, or opened and saved in Automator: one copied into `~/Library/Services` by hand is registered and can be ticked in System Settings, but never appears in the menu. `./install.sh --all` installs every action again, for example if some were copied in by an older version of this script.
 
+To try the actions, use the files in [`samples/`](samples/README.md): it has an image, video, PDF, text file and folder for each one.
+
 If a Quick Action still does not show in the right-click menu, restart Finder (`killall Finder`), and check it is ticked under **Quick Actions → Customize…** in the right-click menu.
 
 If you downloaded the repo as a zip and not with `git clone`, macOS may block the workflows. To unblock them:

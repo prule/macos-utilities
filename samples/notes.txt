@@ -1,0 +1,3 @@
+Sample notes for Copy Contents and Copy SHA-256.
+
+The quick brown fox jumps over the lazy dog.
