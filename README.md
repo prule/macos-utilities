@@ -46,6 +46,20 @@ If you downloaded the repo as a zip and not with `git clone`, macOS may block th
 xattr -dr com.apple.quarantine ~/Library/Services/*.workflow
 ```
 
+## Uninstall
+
+```bash
+./uninstall.sh --dry-run   # shows what it would remove, changes nothing
+./uninstall.sh             # removes the Quick Actions and their settings
+```
+
+`uninstall.sh` deletes this repo's Quick Actions from `~/Library/Services` and removes their settings, and the settings that turned on New Terminal at Folder and New Terminal Tab at Folder, which puts those back to the macOS default (off). Other services are left alone. Two options undo more, and can be combined:
+
+- `--brew` uninstalls the Brewfile's Homebrew packages, last to first, keeping any that other installed packages need. Their own dependencies stay: `brew autoremove` removes the ones nothing needs. Leave this out if you use the tools yourself.
+- `--finder` deletes the settings `finder-defaults.sh` wrote, which puts back the macOS defaults, and restarts Finder. `~/Screenshots` is kept, as it may hold screenshots.
+
+Restart Finder (`killall Finder`) if a removed action still shows in its menu.
+
 ## Built-in services
 
 Some useful right-click items ship with macOS but are turned off. `enable-builtin-services.sh` turns them on by writing to `~/Library/Preferences/pbs.plist`, the same setting as ticking them in **System Settings → Keyboard → Keyboard Shortcuts → Services**. Services you have already set keep their settings. To add another, tick it once in System Settings, find its name with `defaults read pbs NSServicesStatus`, and add the name to the script.
@@ -82,7 +96,7 @@ Each Quick Action is a shell script in `scripts/`. `build.py` turns every script
 
 - runs shellcheck on every script, including the full script inside each workflow
 - fails if `quick-actions/` is not what `./build.py` makes from `scripts/`
-- runs the two zip actions on test files and checks the result
+- runs the two zip actions on test files and checks the result, and Round Corners where ImageMagick 7 is installed
 
 CI runs it on every push. To run it before each commit:
 
