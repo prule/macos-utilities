@@ -2,7 +2,9 @@
 
 Small utilities for macOS. Most appear in Finder when you right-click a file, under **Quick Actions**.
 
-![Finder's right-click menu on two PNG screenshots, with Quick Actions → Convert to WebP highlighted](docs/convert-to-webp.webp)
+![Finder's right-click menu on photo.jpg in samples, with the Quick Actions submenu open: macOS's own actions, then Clean Zip, Clean Zip (Timestamped), Convert to WebP, Convert to WebP (800px wide), Copy Contents, Copy SHA-256, Open in VS Code, Remove Quarantine, Round Corners and Strip Metadata](docs/quick-actions.webp)
+
+The menu lists the actions that fit what you right-click: this is an image, so Convert to GIF (videos) and Shrink PDF (PDFs) are not shown.
 
 | Utility | Right-click | What it does | Needs |
 |---------|-------------|--------------|-------|
