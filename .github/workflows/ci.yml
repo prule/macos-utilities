@@ -5,15 +5,11 @@ on:
   pull_request:
 
 jobs:
-  test:
-    # macOS, so every action can run: they need sips, xattr and the Brewfile's tools.
-    # macos-latest, as a pinned macOS runner image is retired every year or so.
-    runs-on: macos-latest
-    env:
-      HOMEBREW_NO_AUTO_UPDATE: 1
-      HOMEBREW_NO_INSTALL_CLEANUP: 1
-      REQUIRE_ALL_TESTS: 1 # fail rather than skip an action whose tools are missing
+  static:
+    # Linux only: shellcheck and the build check. The actions themselves need macOS (sips, xattr,
+    # the Brewfile's tools), and GitHub's macOS runners cost too many Actions minutes, so the
+    # full ./test.sh runs locally: in the pre-commit hook, and with REQUIRE_ALL_TESTS=1 before merging.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: brew bundle --file Brewfile && brew install shellcheck
-      - run: ./test.sh
+      - run: ./test.sh --static

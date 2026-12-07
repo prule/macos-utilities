@@ -2,6 +2,8 @@
 # Checks the repo: shellcheck on every script, including the scripts inside the
 # Quick Actions; quick-actions/ is built from scripts/; and every action works on
 # test files and on samples/.
+#   ./test.sh            everything (needs macOS)
+#   ./test.sh --static   shellcheck and the build check only; runs anywhere (CI uses this)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -29,6 +31,13 @@ for wf in sorted(glob.glob("quick-actions/*.workflow")):
     print(f"ok  {wf}")
 sys.exit(failed)
 EOF
+
+# The rest runs the actions, which need macOS (sips, xattr, the Brewfile's tools). CI runs on
+# Linux and stops here: GitHub's macOS runners cost too many Actions minutes.
+if [[ ${1:-} == --static ]]; then
+  echo "ok  static checks (actions not run)"
+  exit 0
+fi
 
 # Run the actions' embedded scripts as Finder would, with notifications stubbed out.
 tmp=$(mktemp -d)
@@ -185,7 +194,7 @@ if needs "Strip Metadata" exiftool; then
 fi
 
 if [[ -n $skipped ]]; then
-  # CI sets REQUIRE_ALL_TESTS, so a missing tool fails there instead of hiding a test
+  # REQUIRE_ALL_TESTS=1 makes a missing tool fail instead of hiding a test (run it before merging)
   if [[ -n ${REQUIRE_ALL_TESTS:-} ]]; then fail "skipped: ${skipped#, }"; fi
   echo "skip ${skipped#, }"
 fi

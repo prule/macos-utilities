@@ -102,7 +102,7 @@ Each Quick Action is a shell script in `scripts/`. `build.py` turns every script
 - fails if `quick-actions/` is not what `./build.py` makes from `scripts/`
 - runs the two zip actions on test files, then every action on a copy of `samples/`, and checks each result. `pbcopy`, `pbpaste` and `open` are replaced by stand-ins, so the tests leave the clipboard alone and open nothing. An action whose tools are not installed is skipped and listed at the end
 
-CI runs it on a macOS runner on every push, after installing the Brewfile and shellcheck. There it sets `REQUIRE_ALL_TESTS=1`, which turns a skipped action into a failure, so every action is tested. To run it before each commit:
+CI runs only `./test.sh --static` (shellcheck and the build check), on Linux: the actions need macOS, and GitHub's macOS runners cost too many Actions minutes. So the actions are tested locally. Before merging, run `REQUIRE_ALL_TESTS=1 ./test.sh`, which turns a skipped action into a failure, so every action is tested. To run `./test.sh` before each commit:
 
 ```bash
 git config core.hooksPath .githooks
