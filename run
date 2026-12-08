@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Project tasks: ./run <task>
+#
+#   setup      enable the git hooks, and install the Brewfile's packages on a Mac
+#   dev        build quick-actions/, then install the new and changed ones to try them
+#   build      build quick-actions/ from scripts/
+#   test       build, then shellcheck and run every action (needs macOS)
+#   verify     the done-check: every check, nothing rewritten; in CI only the static checks
+#   install    ./install.sh: install new and changed actions (--all for every one)
+set -euo pipefail
+cd "$(dirname "$0")"
+
+task="${1:-help}"
+[ $# -gt 0 ] && shift
+
+case "$task" in
+  setup)
+    git config core.hooksPath .githooks
+    if command -v brew >/dev/null; then
+      ./install-deps.sh
+    else
+      echo "no Homebrew: skipped the Brewfile (the actions need macOS)"
+    fi
+    ;;
+  dev) python3 tools/build.py && ./install.sh ;;
+  build) python3 tools/build.py ;;
+  test) python3 tools/build.py && tools/test.sh ;;
+  verify)
+    # CI runs on Linux: the actions need macOS, and GitHub's macOS runners cost too many Actions minutes.
+    if [ -n "${CI:-}" ]; then tools/test.sh --static; else tools/test.sh; fi
+    ;;
+  install) ./install.sh "$@" ;;
+  help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)
+    echo "unknown task: $task" >&2
+    "$0" help >&2
+    exit 2
+    ;;
+esac

@@ -2,13 +2,13 @@
 # Checks the repo: shellcheck on every script, including the scripts inside the
 # Quick Actions; quick-actions/ is built from scripts/; and every action works on
 # test files and on samples/.
-#   ./test.sh            everything (needs macOS)
-#   ./test.sh --static   shellcheck and the build check only; runs anywhere (CI uses this)
+#   ./run test / verify     everything (needs macOS)
+#   tools/test.sh --static  shellcheck and the build check only; runs anywhere (CI uses this)
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
-shellcheck ./*.sh .githooks/*
-python3 build.py --check
+shellcheck ./*.sh run tools/*.sh .githooks/*
+python3 tools/build.py --check
 
 python3 - <<'EOF'
 import glob, plistlib, subprocess, sys
