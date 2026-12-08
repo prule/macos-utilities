@@ -7,8 +7,8 @@ Each script starts with header comments:
 A line `# include: lib/x.sh` is replaced by that file. scripts/lib/prelude.sh
 is put before every script.
 
-    ./build.py           write quick-actions/
-    ./build.py --check   exit 1 if quick-actions/ is out of date
+    ./run build                 write quick-actions/
+    tools/build.py --check      exit 1 if quick-actions/ is out of date
 """
 import filecmp
 import plistlib
@@ -19,7 +19,7 @@ import tempfile
 import uuid
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 OUT = ROOT / "quick-actions"
 
@@ -154,7 +154,7 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory() as tmp:
             build(Path(tmp) / "quick-actions")
             if not OUT.exists() or not same(Path(tmp) / "quick-actions", OUT):
-                sys.exit("quick-actions/ is out of date: run ./build.py")
+                sys.exit("quick-actions/ is out of date: run ./run build")
         print("ok  quick-actions/ matches scripts/")
     else:
         build(OUT)

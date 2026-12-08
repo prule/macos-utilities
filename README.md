@@ -70,7 +70,7 @@ Some useful right-click items ship with macOS but are turned off. `enable-builti
 
 ## Add or change a Quick Action
 
-Each Quick Action is a shell script in `scripts/`. `build.py` turns every script into a `.workflow` bundle in `quick-actions/`, so you never edit the bundles.
+Each Quick Action is a shell script in `scripts/`. `tools/build.py` (`./run build`) turns every script into a `.workflow` bundle in `quick-actions/`, so you never edit the bundles.
 
 1. Add `scripts/<name>.sh` with two header lines:
    ```bash
@@ -89,21 +89,21 @@ Each Quick Action is a shell script in `scripts/`. `build.py` turns every script
    - `# include: lib/<file>.sh` pastes in a shared file, as the two zip actions do.
    - Automator runs `/bin/bash`, which is bash 3.2: no associative arrays, `mapfile` or `${var,,}`, and an empty `"${array[@]}"` fails under `set -u`.
 2. Add any Homebrew package it needs to `Brewfile`, and a row to the table above.
-3. Run `./build.py`, then `./install.sh` to try it.
-4. Run `./test.sh` and commit the script and the built bundle together.
+3. Run `./run dev`: it builds the bundles and installs the new or changed ones, so you can try it.
+4. Run `./run test` and commit the script and the built bundle together.
 
-`build.py` needs Python 3.9 or later (`xcode-select --install` provides it on a Mac).
+`./run` alone lists every task. `tools/build.py` needs Python 3.9 or later (`xcode-select --install` provides it on a Mac).
 
 ## Checks
 
-`./test.sh`:
+`./run test` rebuilds `quick-actions/`, then `./run verify` checks without rewriting anything. Both:
 
-- runs shellcheck on every script, including the full script inside each workflow
-- fails if `quick-actions/` is not what `./build.py` makes from `scripts/`
-- runs the two zip actions on test files, then every action on a copy of `samples/`, and checks each result. `pbcopy`, `pbpaste` and `open` are replaced by stand-ins, so the tests leave the clipboard alone and open nothing. An action whose tools are not installed is skipped and listed at the end
+- run shellcheck on every script, including the full script inside each workflow
+- fail if `quick-actions/` is not what `./run build` makes from `scripts/`
+- run the two zip actions on test files, then every action on a copy of `samples/`, and checks each result. `pbcopy`, `pbpaste` and `open` are replaced by stand-ins, so the tests leave the clipboard alone and open nothing. An action whose tools are not installed is skipped and listed at the end
 
-CI runs only `./test.sh --static` (shellcheck and the build check), on Linux: the actions need macOS, and GitHub's macOS runners cost too many Actions minutes. So the actions are tested locally. Before merging, run `REQUIRE_ALL_TESTS=1 ./test.sh`, which turns a skipped action into a failure, so every action is tested. To run `./test.sh` before each commit:
+CI runs `./run verify` on Linux, where it does only shellcheck and the build check: the actions need macOS, and GitHub's macOS runners cost too many Actions minutes. So the actions are tested locally. Before merging, run `REQUIRE_ALL_TESTS=1 ./run verify`, which turns a skipped action into a failure, so every action is tested. To run `./run verify` before each commit:
 
 ```bash
-git config core.hooksPath .githooks
+./run setup
 ```

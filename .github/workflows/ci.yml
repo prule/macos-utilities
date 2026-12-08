@@ -8,8 +8,9 @@ jobs:
   static:
     # Linux only: shellcheck and the build check. The actions themselves need macOS (sips, xattr,
     # the Brewfile's tools), and GitHub's macOS runners cost too many Actions minutes, so the
-    # full ./test.sh runs locally: in the pre-commit hook, and with REQUIRE_ALL_TESTS=1 before merging.
+    # full check runs locally: ./run verify in the pre-commit hook, and with REQUIRE_ALL_TESTS=1 before merging.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: ./test.sh --static
+      # GitHub sets CI, so this runs only the static checks.
+      - run: ./run verify
