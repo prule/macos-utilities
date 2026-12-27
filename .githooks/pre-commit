@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
 # Enable with: ./run setup
 set -euo pipefail
+# core.hooksPath makes git skip .git/hooks, where the VM's secret scan lives.
+if command -v devvm-secret-scan > /dev/null; then devvm-secret-scan || exit 1; fi
 exec "$(git rev-parse --show-toplevel)/run" verify
