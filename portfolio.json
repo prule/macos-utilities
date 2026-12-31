@@ -1,0 +1,8 @@
+{
+  "name": "macOS Utilities",
+  "description": "Right-click actions for Finder: convert images to WebP, videos to GIF, shrink PDFs, strip photo metadata, make clean zips, copy checksums and more. Each one is a short shell script, built into a Quick Action and installed with one command.",
+  "github": "https://github.com/prule/macos-utilities",
+  "screenshot": "screenshots/macos-utilities.webp",
+  "screenshotAlt": "macOS Utilities screenshot",
+  "order": 1
+}
